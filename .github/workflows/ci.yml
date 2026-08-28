@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: py${{ matrix.python-version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # The core package is standard-library only, so the matrix covers both
+        # the oldest supported interpreter and both path-separator conventions:
+        # output-path mapping and atomic publication are platform-sensitive.
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install
+        run: pip install -e ".[all,dev]"
+      - name: Lint
+        run: python -m ruff check llmstxt_builder tests
+      - name: Test
+        run: python -m pytest -q
+      - name: Build the example site and assert the gates pass
+        run: |
+          python -m llmstxt_builder --local examples/site --output .ci-dist build
+          python -m llmstxt_builder --local examples/site --output .ci-dist validate
+
+  types:
+    name: mypy --strict
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[all,dev]"
+      - run: python -m mypy llmstxt_builder

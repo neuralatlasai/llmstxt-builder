@@ -1,0 +1,43 @@
+# Demo 1 - bounded recursive crawl of a client-rendered production site.
+#
+# openai.com is a client-rendered application: its static HTML is a shell
+# (10 nodes, 0 links, no title), so this run is the case Tier C exists for and
+# the browser-fallback hit rate is expected to be high.
+#
+# Reproduce with:  llmstxt-build --config demo/openai.yaml build
+input:
+  mode: urls
+  seeds: ["https://openai.com/"]
+  recursive: true
+
+scope:
+  allowed_hosts: [openai.com]
+  allowed_schemes: [https]
+  max_pages: 50
+  max_depth: 2
+  obey_robots_txt: true
+  deny_patterns:
+    - '\.(pdf|zip|png|jpe?g|svg|webp|mp4|woff2?|css|js)$'
+    - '/(sitemap|api)/'
+
+fetch:
+  concurrency: 6
+  per_host_concurrency: 3
+  browser_concurrency: 3          # Tier C is the expensive tier; bound it hard
+  browser_fallback: auto          # this site needs it; the sufficiency test decides
+  browser_wait_until: domcontentloaded
+  browser_timeout_seconds: 45
+  request_delay_seconds: 0.4      # per-host politeness spacing
+  timeout_seconds: 30
+  cache_dir: demo/.cache-openai
+
+output:
+  root: demo/dist-openai
+  subpath_llms_txt: true
+  subpath_link_threshold: 20
+
+site:
+  title: OpenAI
+  summary: >-
+    Agent-consumable Markdown mirror of a bounded 50-page crawl of openai.com,
+    generated with node-level loss accounting and deterministic output.

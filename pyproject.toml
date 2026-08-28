@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llmstxt-builder"
+version = "1.0.0"
+description = "Loss-accounted web-content-to-agent-document compiler producing deterministic Markdown and a standards-conformant llms.txt index."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "LLM.TXT POC Team" }]
+keywords = ["llms.txt", "markdown", "crawler", "agent", "aeo", "documentation"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Text Processing :: Markup :: HTML",
+  "Topic :: Software Development :: Documentation",
+]
+dependencies = []
+
+[project.optional-dependencies]
+http = ["httpx[http2]>=0.25"]
+fast-parse = ["lxml>=4.9"]
+browser = ["playwright>=1.40"]
+yaml = ["PyYAML>=6.0"]
+markdown = ["markdown-it-py>=3.0"]
+fuzzy = ["regex>=2023.10"]
+all = [
+  "httpx[http2]>=0.25",
+  "lxml>=4.9",
+  "playwright>=1.40",
+  "PyYAML>=6.0",
+  "regex>=2023.10",
+  "markdown-it-py>=3.0",
+]
+dev = ["pytest>=7.4", "pytest-asyncio>=0.23", "mypy>=1.8", "ruff>=0.3"]
+
+[project.scripts]
+llmstxt-build = "llmstxt_builder.cli:main"
+
+[project.urls]
+Homepage = "https://llmstxt.org"
+
+[tool.setuptools.packages.find]
+include = ["llmstxt_builder*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+filterwarnings = ["error::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "C4", "SIM", "RET", "ARG", "PTH"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unreachable = true
+ignore_missing_imports = true

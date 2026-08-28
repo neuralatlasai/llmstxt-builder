@@ -216,3 +216,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------------------
+# llmstxt-builder: generated artifacts, caches and demo inputs
+# ---------------------------------------------------------------------------
+# Build output (the `dist/` default is already ignored above).
+.dist*/
+.cmp-*/
+
+# Response cache and per-page sidecars written by the fetch layer.
+.llmstxt-cache/
+demo/.cache-*/
+
+# Demo outputs and the third-party repository cloned by demo 2; both are
+# reproducible from the checked-in configurations, so neither is committed.
+demo/dist-*/
+demo/repo/
+demo/*.log

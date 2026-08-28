@@ -1,0 +1,37 @@
+# Demo 2 - documentation repository (194 Markdown files) -> agent-ready mirror.
+#
+# Reproduce with:
+#   git clone --depth 1 https://github.com/neuralatlasai/System_Architecture_Book.git demo/repo
+#   llmstxt-build --config demo/repo-book.yaml build
+input:
+  mode: local
+  root_dir: demo/repo
+  # Identify each file by the URL it is published at, so relative links between
+  # chapters resolve to real page identities and the link graph is meaningful.
+  base_url: https://neuralatlasai.github.io/System_Architecture_Book/
+  include_globs: ["**/*.md"]
+  recursive: true
+
+scope:
+  allowed_hosts: [neuralatlasai.github.io]
+  obey_robots_txt: false          # a local tree; nothing is fetched over the network
+  max_pages: 500
+  max_depth: 6
+
+output:
+  root: demo/dist-book
+  public_base_url: https://neuralatlasai.github.io/System_Architecture_Book/docs/
+  subpath_llms_txt: true
+  subpath_link_threshold: 25
+  max_links_per_section: 25
+
+fetch:
+  cache_dir: demo/.cache-book
+
+site:
+  title: System Architecture Book
+  summary: >-
+    Agent-consumable Markdown mirror of the System Architecture Book, generated
+    with node-level loss accounting, a deterministic docs/ tree and a
+    hierarchical llms.txt index.
+  optional_patterns: ['/LICENSE', '/CONTRIBUTING', '/CODE_OF_CONDUCT']

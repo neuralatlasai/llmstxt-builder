@@ -1,0 +1,118 @@
+# llmstxt-builder — reference configuration
+#
+# Every key below is optional; the values shown are the built-in defaults unless
+# a comment says otherwise. Run with:
+#
+#   llmstxt-build --config examples/llmstxt-builder.yaml build
+#
+# Concurrency and timeout values are deployment profile parameters, not truths:
+# tune them per target host and per network, and record the profile you used.
+
+input:
+  mode: local                 # urls | local
+  root_dir: examples/site     # local mode: the static-site tree to mirror
+  # Mapping local files onto their public origin makes relative links resolve to
+  # real page identities, which is what gives the link graph its in-degree
+  # signal. Without it, file:// paths cannot be reconciled with site URLs.
+  base_url: https://acme.example/
+  recursive: false            # POC: exactly the supplied seeds; no expansion
+  include_globs: ["**/*.html"]
+  # urls mode:
+  # mode: urls
+  # seeds:
+  #   - https://acme.example/
+  #   - https://acme.example/docs/guide.html
+
+scope:
+  # Recursive crawling is bounded by this predicate, always. "Recursive" must
+  # never mean "crawl the internet" (invariant INV-14).
+  allowed_schemes: [https, http, file]
+  allowed_hosts: []           # empty: seed hosts only (seed_hosts_are_allowed)
+  allowed_paths: []           # e.g. ["/docs/", "/api/"]
+  deny_patterns:
+    - '\.(zip|tar\.gz|pdf|dmg|exe|woff2?)$'
+    - '/(cart|checkout|logout)(/|$)'
+  max_depth: 3
+  max_pages: 100000
+  follow_subdomains: false
+  obey_robots_txt: true
+
+fetch:
+  concurrency: 32             # global in-flight request budget
+  per_host_concurrency: 8     # per-origin politeness bound
+  timeout_seconds: 30
+  browser_fallback: auto      # auto | always | never — never browser-first
+  conditional_requests: true  # ETag / Last-Modified => cheap rebuilds
+  max_retries: 3
+  backoff_base_seconds: 0.5
+  backoff_max_seconds: 8.0
+  request_delay_seconds: 0.0  # per-host spacing; raise for shared/small hosts
+  user_agent: "llmstxt-builder/1.0 (+https://llmstxt.org)"
+  http2: true
+  cache_dir: .llmstxt-cache
+  sufficiency_min_text_chars: 200   # below this, Tier C rendering is considered
+
+extract:
+  preserve_boilerplate: true  # header/nav/footer are labelled, never deleted
+  preserve_unknown_tags: true
+  preserve_raw_fallback: true
+  structured_data: true
+  media_metadata: true
+  parser_profile: auto        # auto -> stdlib (fidelity); lxml is opt-in
+  emit_human_media_markdown: true
+  reject_tags: []             # explicit, counted exclusions (never silent)
+  max_raw_fragment_chars: 20000
+
+normalize:
+  query_parameter_policy: explicit    # explicit | keep_all | drop_all
+  drop_query_params: [utm_source, utm_medium, utm_campaign, gclid, fbclid]
+  trailing_slash_policy: preserve     # preserve | canonical | strip
+  # preserve keeps the requested form byte-for-byte; canonical/strip merge
+  # /p and /p/ into one identity but change what is fetched.
+  strip_fragment: true
+  unicode_form: NFC
+  collapse_whitespace: true
+  near_duplicate_detection: true
+  near_duplicate_distance: 3          # SimHash Hamming radius over 64 bits
+  text_rules: []
+  # text_rules:
+  #   - name: collapse-build-ids
+  #     pattern: 'build-[0-9a-f]{8,}'
+  #     replacement: 'build-<id>'
+
+output:
+  root: dist
+  docs_dir: docs
+  # Origin the generated Markdown will be served from (distinct from
+  # input.base_url, which identifies the source pages). Empty => relative links.
+  public_base_url: https://acme.example/llms/
+  llms_txt: llms.txt
+  link_map: link-map.json
+  path_layout: directory      # directory | flat — pick one globally
+  max_path_component: 96
+  include_front_matter: true
+  include_diagnostics: true   # keep visible until fidelity is proven
+  include_link_section: true
+  subpath_llms_txt: true
+  subpath_link_threshold: 200 # spill oversized sections into subpath indexes
+  max_links_per_section: 200
+
+validation:
+  fail_on_silent_drop: true
+  fail_on_broken_internal_link: true
+  fail_on_path_collision: true
+  fail_on_parity_mismatch: true
+  deterministic: true
+  determinism_sample: 8
+
+site:
+  title: Acme Robotics
+  summary: >-
+    Agent-ready Markdown mirror of the Acme Robotics site, generated with
+    node-level loss accounting and deterministic output.
+  section_order: [Core, Docs, Api]
+  optional_patterns: ['/legal(/|$)', '/privacy(/|$)', '/terms(/|$)']
+
+observability:
+  log_level: INFO
+  json_logs: false

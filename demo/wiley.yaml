@@ -1,0 +1,65 @@
+# Demo 3 - bounded recursive crawl of a large server-rendered publisher site.
+#
+# The point of this run is the mirror image of demo 1: wiley.com delivers real
+# content over plain HTTP, so with browser_fallback still on "auto" the
+# sufficiency test must mostly decide NOT to render.  The browser hit rate is
+# the number the throughput argument rests on.
+#
+# www.wiley.com/robots.txt allows crawling with explicit Disallow rules (cart,
+# checkout, my-account, school, and some query parameters).  Those are honoured
+# by the fetch layer's RFC 9309 matcher, not by hand-written exclusions.
+#
+# Reproduce with:  llmstxt-build --config demo/wiley.yaml build
+input:
+  mode: urls
+  seeds: ["https://www.wiley.com/en-us/"]
+  recursive: true
+
+scope:
+  allowed_hosts: [www.wiley.com]
+  allowed_schemes: [https]
+  max_pages: 80
+  max_depth: 3
+  obey_robots_txt: true
+  deny_patterns:
+    # Binary and asset endpoints: never page identities.
+    - '\.(pdf|epub|zip|png|jpe?g|gif|svg|webp|mp4|woff2?|css|js|xml)$'
+    # Faceted navigation multiplies URLs without adding distinct documents.
+    # Bounding it here is cheaper and more honest than discovering 10^4 variants
+    # and then deduplicating them.
+    - '[?&](pq|filter|facet|sort|page|start|rows)='
+    # Transactional funnels; also covered by robots.txt, stated twice on purpose.
+    - '/(cart|checkout|my-account|school)(/|$)'
+
+fetch:
+  # Backed off after the first run: wiley.com answered 429 at 4 concurrent with
+  # 0.5 s spacing.  The host stated its limit, so the client changes, not the
+  # host.  Adaptive backpressure would converge on a tolerated rate anyway;
+  # starting there is simply the polite version of the same behaviour.
+  concurrency: 4
+  per_host_concurrency: 2
+  request_delay_seconds: 1.5
+  browser_fallback: auto
+  browser_concurrency: 2
+  timeout_seconds: 30
+  max_retries: 3
+  conditional_requests: true
+  cache_dir: demo/.cache-wiley
+
+normalize:
+  near_duplicate_detection: true
+  near_duplicate_distance: 3      # locale and template variants should surface
+
+output:
+  root: demo/dist-wiley
+  subpath_llms_txt: true
+  subpath_link_threshold: 15      # low on purpose: exercises the hierarchical index
+  max_links_per_section: 15
+
+site:
+  title: Wiley
+  summary: >-
+    Agent-consumable Markdown mirror of a bounded crawl of wiley.com, generated
+    with node-level loss accounting and deterministic output.
+  optional_patterns:
+    - '/(legal|privacy|terms|cookie|accessibility|copyright)(/|$)'
