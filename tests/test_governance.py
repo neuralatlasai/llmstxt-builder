@@ -220,15 +220,16 @@ class TestAgentTestSuite:
         satisfied a whole-file scan and let a file with no rights position pass.
         The statement must be in the prose block, where the spec puts prose.
         """
-        no_prose_rights = "
-".join(
+        without_prose_rights = "\n".join(
             line
             for line in DRAFT.splitlines()
             if "copyright" not in line and "AI training" not in line
-        ) + "
-- [Rights and Permissions](https://example.com/reprints-licensing): Licensing.
-"
-        assert "agent.rights-missing" in codes(check_agent_readiness(no_prose_rights))
+        )
+        with_rights_shaped_link = (
+            f"{without_prose_rights}\n"
+            "- [Rights and Permissions](https://example.com/reprints-licensing): Licensing.\n"
+        )
+        assert "agent.rights-missing" in codes(check_agent_readiness(with_rights_shaped_link))
 
     def test_placeholder_urls_never_ship(self) -> None:
         """Test 3: a wrong link is worse than an honest placeholder -- so block it."""
