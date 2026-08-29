@@ -40,6 +40,15 @@ from .errors import (  # noqa: E402
     ValidationGateError,
 )
 from .extract import Extractor  # noqa: E402
+from .governance import (  # noqa: E402
+    Finding,
+    Inventory,
+    InventoryRow,
+    Tier,
+    check_agent_readiness,
+    check_webflow_constraints,
+    scan_for_injection,
+)
 from .model import IRNode, NodeKind, PageIR, PreservationState  # noqa: E402
 from .pipeline import BuildResult, Pipeline, build  # noqa: E402
 from .serialize import MarkdownSerializer, render_page  # noqa: E402
@@ -54,6 +63,13 @@ __all__ = [
     "Document",
     "DocumentAdapter",
     "Extractor",
+    "Finding",
+    "Inventory",
+    "InventoryRow",
+    "Tier",
+    "check_agent_readiness",
+    "check_webflow_constraints",
+    "scan_for_injection",
     "IRNode",
     "LlmsTxtBuilderError",
     "MarkdownSerializer",

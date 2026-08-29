@@ -345,6 +345,21 @@ class ValidationConfig:
     deterministic: bool = True
     determinism_sample: int = 8
     require_llms_txt_h1: bool = True
+    #: Fail when the generated file carries no content-rights statement.
+    #:
+    #: Off by default because this is a *publisher* policy, not a property of the
+    #: format: a generic mirror of a docs site has no rights position to state.
+    #: **Turn it on for any published corporate property.** Where it applies it is
+    #: not advisory -- silence about rights is read as the permissive answer, so a
+    #: file without the statement is incomplete rather than merely terse.
+    require_content_rights: bool = False
+    #: Check the generated file against Webflow's native upload limits (UTF-8,
+    #: under 100 KB) and reject the staging domain as a verification target.
+    webflow_constraints: bool = False
+    #: The URL the file will actually be served from, when known.  Supplying it
+    #: catches the most common false pass: verifying against ``*.webflow.io``,
+    #: where Webflow does not serve llms.txt at all.
+    published_url: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -354,6 +369,12 @@ class SiteConfig:
     title: str = ""
     summary: str = ""
     notes: tuple[str, ...] = ()
+    #: Explicit content-rights statement emitted into the file's prose section.
+    #: Publishing without one leaves the position to be inferred, and the
+    #: inference readers make is the permissive one -- so an empty value is a
+    #: build failure when ``validation.require_content_rights`` is on.  The
+    #: wording belongs to whoever owns rights for the property, not to this tool.
+    content_rights: str = ""
     section_order: tuple[str, ...] = ()
     optional_patterns: tuple[str, ...] = DEFAULT_OPTIONAL_PATTERNS
 

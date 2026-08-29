@@ -1,0 +1,74 @@
+# Wiley llms.txt on a Webflow property — the governance profile.
+#
+# This is the general builder configured for a *published corporate property*
+# rather than a generic docs mirror. The difference is the validation block: the
+# rules that are advisory for a docs site are gates here, because a wrong link or
+# an unstated rights position on a public Wiley property causes real damage.
+#
+#   llmstxt-build --config examples/wiley-webflow.yaml build
+#
+# Publishing (Webflow's native path, verified against Webflow's own docs):
+#   Site settings → SEO → LLMs.txt → Upload file → Save changes → PUBLISH.
+#   UTF-8, under 100 KB. Served at https://<custom-domain>/llms.txt after publish.
+#   Never served on the .webflow.io staging domain — so verify against the
+#   custom domain or you have verified nothing.
+
+input:
+  mode: urls
+  # REPLACE. Every seed must come from the approved inventory and must have been
+  # fetched and seen to return 200. example.invalid is a reserved TLD that cannot
+  # resolve — it is here so this template loads, and it will fail loudly if it is
+  # ever left in. Never substitute a plausible-looking URL for a verified one.
+  seeds: ["https://example.invalid/REPLACE-WITH-VERIFIED-URL"]
+  recursive: false
+
+scope:
+  allowed_schemes: [https]       # a published corporate file links https only
+  obey_robots_txt: true
+  max_pages: 500
+  max_depth: 2
+
+fetch:
+  concurrency: 4
+  per_host_concurrency: 2
+  request_delay_seconds: 1.0
+  browser_fallback: auto
+  conditional_requests: true
+
+normalize:
+  # Tracking variants are not page identities. The governance layer rejects them
+  # outright; stripping them here means a link that differs only by campaign
+  # parameters collapses to the canonical URL rather than becoming a second page.
+  query_parameter_policy: explicit
+  trailing_slash_policy: preserve
+
+output:
+  root: dist
+  profile: agent                 # model-input-first; `fidelity` for archival
+  subpath_llms_txt: true         # scoped files, per the spec's most-specific rule
+  subpath_link_threshold: 25
+
+validation:
+  fail_on_silent_drop: true
+  fail_on_broken_internal_link: true
+  deterministic: true
+
+  # --- the governance gates -------------------------------------------------
+  # On, because this is a published corporate property.
+  require_content_rights: true
+  webflow_constraints: true
+  # The URL the file will actually be served from. Supplying it is what catches
+  # the most common false pass: "verified" against *.webflow.io, where Webflow
+  # does not serve llms.txt at all.
+  published_url: ""              # e.g. https://www.example.com/llms.txt
+
+site:
+  title: ""
+  summary: ""
+  # REQUIRED when require_content_rights is on. This wording belongs to whoever
+  # owns rights for the property — not to this tool, and not to a paraphrase.
+  # Public accessibility is not a training licence; leaving the position unstated
+  # means it is read as the permissive one.
+  content_rights: ""
+  optional_patterns:
+    - '/(legal|privacy|terms|cookie|accessibility|copyright)(/|$)'

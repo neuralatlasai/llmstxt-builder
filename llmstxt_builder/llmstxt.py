@@ -210,6 +210,10 @@ class LlmsTxtBuilder:
             lines.extend([f"> {summary}", ""])
         for note in notes:
             lines.extend([note, ""])
+        # The rights statement sits in the free-prose block, before the link
+        # lists: an agent that stops reading early should still have seen it.
+        if self.config.site.content_rights:
+            lines.extend([self.config.site.content_rights.strip(), ""])
 
         limit = self.config.output.max_links_per_section
         for name, items in sections.items():

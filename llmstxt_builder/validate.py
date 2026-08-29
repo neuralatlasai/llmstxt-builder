@@ -27,6 +27,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from .config import BuilderConfig
+from .governance import check_agent_readiness, check_webflow_constraints
 from .linkmap import LinkGraph
 from .model import PageIR
 from .serialize import MarkdownSerializer, SerializedPage
@@ -221,6 +222,27 @@ class Validator:
             report.fail(f"{path}: first content line must be an H1 title")
         if text.count("\n# ") > 0:
             report.warn(f"{path}: more than one H1 heading")
+        # Governance gates: the two rules whose absence causes real damage rather
+        # than untidiness, plus Webflow's upload limits when that is the target.
+        for finding in check_agent_readiness(content):
+            message = f"{path}: {finding.code}: {finding.message}"
+            if finding.code == "agent.rights-missing":
+                if self._policy.require_content_rights:
+                    report.fail(message)
+                else:
+                    report.warn(message)
+            elif finding.blocking:
+                report.fail(message)
+            else:
+                report.warn(message)
+        if self._policy.webflow_constraints:
+            for finding in check_webflow_constraints(
+                content, published_url=self._policy.published_url
+            ):
+                message = f"{path}: {finding.code}: {finding.message}"
+                report.fail(message) if finding.blocking else report.warn(message)
+        report.passed("governance")
+
         in_section = False
         for number, line in enumerate(lines, start=1):
             if line.startswith("## "):
