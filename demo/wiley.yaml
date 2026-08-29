@@ -50,6 +50,13 @@ normalize:
   near_duplicate_detection: true
   near_duplicate_distance: 3      # locale and template variants should surface
 
+validation:
+  # The governance gates, on: this is a published corporate property, not a
+  # generic docs mirror.
+  require_content_rights: true
+  webflow_constraints: true
+  published_url: https://www.wiley.com/llms.txt
+
 output:
   root: demo/dist-wiley
   subpath_llms_txt: true
@@ -61,5 +68,13 @@ site:
   summary: >-
     Agent-consumable Markdown mirror of a bounded crawl of wiley.com, generated
     with node-level loss accounting and deterministic output.
+  # DEMONSTRATION WORDING ONLY -- not legal text and not Wiley's position. Real
+  # wording belongs to whoever owns rights for the property. It is here so the
+  # require_content_rights gate has something to pass on; an empty value fails
+  # the build, which is the point of the gate.
+  content_rights: >-
+    DEMO PLACEHOLDER (not legal text): Content on this site is protected by
+    copyright. Public accessibility does not grant permission to use it for AI
+    training or model development.
   optional_patterns:
     - '/(legal|privacy|terms|cookie|accessibility|copyright)(/|$)'

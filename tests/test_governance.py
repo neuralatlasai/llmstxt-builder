@@ -213,6 +213,23 @@ class TestAgentTestSuite:
         )
         assert "agent.rights-missing" in codes(check_agent_readiness(stripped))
 
+    def test_a_rights_word_in_a_link_does_not_satisfy_the_gate(self) -> None:
+        """Regression: found on the live Wiley demo.
+
+        Wiley's own link text contains "reprints-licensing" and "Rights", which
+        satisfied a whole-file scan and let a file with no rights position pass.
+        The statement must be in the prose block, where the spec puts prose.
+        """
+        no_prose_rights = "
+".join(
+            line
+            for line in DRAFT.splitlines()
+            if "copyright" not in line and "AI training" not in line
+        ) + "
+- [Rights and Permissions](https://example.com/reprints-licensing): Licensing.
+"
+        assert "agent.rights-missing" in codes(check_agent_readiness(no_prose_rights))
+
     def test_placeholder_urls_never_ship(self) -> None:
         """Test 3: a wrong link is worse than an honest placeholder -- so block it."""
         draft = DRAFT.replace("https://example.com/guide", "https://example.com/VERIFY-EXACT-PATH")

@@ -587,7 +587,14 @@ def check_agent_readiness(content: str) -> list[Finding]:
             )
 
     # 5. Content rights -- silence reads as permission.
-    if not any(pattern.search(content) for pattern in _RIGHTS_MARKERS):
+    #
+    # Scoped to the free-prose block (everything before the first H2), which is
+    # where the spec puts prose and where this tool emits the statement. Scanning
+    # the whole file gives false passes: a link titled "Rights & Permissions" or a
+    # URL containing "reprints-licensing" would otherwise satisfy the gate without
+    # the file stating any position at all.
+    prose = _H2.split(content, maxsplit=1)[0] if _H2.search(content) else content
+    if not any(pattern.search(prose) for pattern in _RIGHTS_MARKERS):
         findings.append(
             Finding(
                 "error",
