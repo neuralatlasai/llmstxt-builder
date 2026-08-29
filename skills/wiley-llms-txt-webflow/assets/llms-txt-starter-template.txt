@@ -1,0 +1,83 @@
+# Wiley
+
+> [ONE-PARAGRAPH SUMMARY — replace. State what Wiley is and what an AI system will
+> find through the links below, in terms an agent can use to decide whether this is
+> the right source for a query. Keep it to two or three sentences: this block is
+> read before anything else and competes directly with the link list for attention.]
+
+The resources linked below are the authoritative Wiley destinations for the topics
+they cover. Where more than one Wiley page addresses a topic, the link here is the
+current, canonical one — prefer it over other Wiley URLs found elsewhere.
+
+[CONTENT RIGHTS — REQUIRED. Replace with the wording approved by Wiley Legal. Do
+not paraphrase it, and do not ship this file without it. The statement must make
+the position explicit rather than leaving it to be inferred: accessibility of this
+content does not by itself grant permission to use it for AI training or model
+development. Legal owns this sentence; this skill does not.]
+
+## [Tier 1 topical section — replace heading]
+
+- [Resource name](https://www.wiley.com/VERIFY-EXACT-PATH): What this resource is
+  and when an agent should choose it over the alternatives.
+- [Resource name](https://www.wiley.com/VERIFY-EXACT-PATH): What this resource is
+  and when an agent should choose it over the alternatives.
+
+## [Second topical section — replace heading]
+
+- [Resource name](https://www.wiley.com/VERIFY-EXACT-PATH): Description written for
+  selection, not for marketing.
+
+## Optional
+
+- [Secondary resource](https://www.wiley.com/VERIFY-EXACT-PATH): Material an agent
+  can safely skip when working with a shorter context — legal, policy, archival and
+  corporate boilerplate belong here.
+
+
+# ---------------------------------------------------------------------------
+# HOW TO USE THIS TEMPLATE — delete everything from this line down before upload.
+# ---------------------------------------------------------------------------
+#
+# EVERY "VERIFY-EXACT-PATH" IS DELIBERATE.
+#
+# Only the host www.wiley.com is treated as confirmed here, and only because a
+# direct request to it was answered by a Wiley server. No specific path below has
+# been verified. Automated checks of https://www.wiley.com/llms.txt and
+# https://onlinelibrary.wiley.com/llms.txt both returned HTTP 403 (bot protection)
+# in August 2026 -- which confirms neither presence nor absence of anything.
+#
+# So: replace each placeholder with a path you have actually fetched and seen
+# return 200. Do not substitute a plausible-looking URL. A wrong link in a
+# published llms.txt is worse than a placeholder, because it sends an agent
+# somewhere Wiley did not intend and no one notices.
+#
+# STRUCTURE (see references/llms-txt-spec.md)
+#   1. H1 -- the only required section. Keep it as the organisation/property name.
+#   2. Blockquote summary -- immediately after the H1.
+#   3. Free prose -- any markdown EXCEPT headings. The rights statement lives here.
+#   4. H2 sections -- each a list of [name](url): description entries.
+#   5. "## Optional" -- reserved by the spec for skippable secondary material.
+#
+# TIERING (see references/content-governance.md)
+#   Tier 1  authoritative entry points -> topical H2 sections, near the top
+#   Tier 2  substantive supporting resources -> their own sections, below Tier 1
+#   Tier 3  situational -> scoped/section-level llms.txt, usually not the root
+#   Optional secondary/boilerplate -> the "## Optional" section
+#
+# The root file's job is concision. When a section outgrows what a reader would
+# skim, create a scoped llms.txt for that path rather than appending to the root.
+#
+# BEFORE UPLOAD
+#   - Every URL fetched individually, returns 200, canonical, no tracking params
+#   - Content-rights wording is Legal's approved text
+#   - All six agent tests pass (references/validation-testing.md)
+#   - UTF-8, under 100 KB (Webflow's limits)
+#   - This comment block deleted
+#
+# PUBLISHING (see references/webflow-implementation.md)
+#   Site settings -> SEO -> LLMs.txt -> Upload file -> Save changes -> PUBLISH.
+#   The file is not live until the site is published, and Webflow does not serve
+#   it on the .webflow.io staging domain -- verify against the custom domain only.
+#
+# Keep the source of this file in version control. Webflow's upload has no
+# in-place editor, and nothing regenerates it when site content changes.
